@@ -1,0 +1,2748 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarkar Yojana — Scheme Eligibility Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Noto+Sans+Devanagari:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & Variables ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #0a0f1e;
+      --surface:     #111827;
+      --surface2:    #1a2235;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+      --accent:      #f97316;          /* saffron */
+      --accent2:     #22c55e;          /* green */
+      --accent-dim:  rgba(249,115,22,0.12);
+      --text:        #f1f5f9;
+      --text-muted:  #94a3b8;
+      --text-faint:  #475569;
+      --user-bg:     #1e3a2f;
+      --user-border: rgba(34,197,94,0.25);
+      --bot-bg:      #1a2235;
+      --bot-border:  rgba(255,255,255,0.07);
+      --radius:      14px;
+      --font:        'Sora', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────── */
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(249,115,22,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .logo-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--accent-dim);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249,115,22,0.3); }
+      50%       { box-shadow: 0 0 0 8px rgba(249,115,22,0); }
+    }
+
+    .logo-ring svg { width: 22px; height: 22px; }
+
+    .header-info { flex: 1; }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--accent2);
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── Messages ────────────────────────────────────────────────── */
+    #messages {
+      overflow-y: auto;
+      padding: 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-track { background: transparent; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      animation: fadeUp 0.28s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .avatar.bot  { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(249,115,22,0.25); }
+    .avatar.user { background: rgba(34,197,94,0.15); color: var(--accent2); border: 1px solid rgba(34,197,94,0.2); }
+
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 76%; }
+
+    .msg-row.user .bubble-wrap { align-items: flex-end; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.bot {
+      background: var(--bot-bg);
+      border: 1px solid var(--bot-border);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble.user {
+      background: var(--user-bg);
+      border: 1px solid var(--user-border);
+      border-bottom-right-radius: 4px;
+      color: #d1fae5;
+    }
+
+    /* Markdown-like inside bubble */
+    .bubble strong { color: var(--accent); font-weight: 600; }
+    .bubble .scheme-card {
+      background: rgba(249,115,22,0.06);
+      border: 1px solid rgba(249,115,22,0.18);
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-top: 8px;
+    }
+    .bubble .scheme-card .s-name { font-weight: 600; color: var(--text); font-size: 13.5px; }
+    .bubble .scheme-card .s-benefit { color: var(--text-muted); font-size: 13px; margin-top: 3px; }
+    .bubble .scheme-card .s-deadline { color: var(--accent); font-size: 12px; margin-top: 4px; }
+
+    .step-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-chip {
+      display: inline-block;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 3px 3px 0 0;
+    }
+
+    /* ── Quick replies ─────────────────────────────────────────── */
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .qr {
+      font-size: 13px;
+      padding: 6px 13px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      background: var(--surface2);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: var(--font);
+    }
+
+    .qr:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ── Typing indicator ────────────────────────────────────────── */
+    .typing-bubble {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 18px;
+    }
+
+    .typing-bubble span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.5;
+      animation: bounce 1.3s ease-in-out infinite;
+    }
+
+    .typing-bubble span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-bubble span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30%            { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* ── Timestamp ─────────────────────────────────────────────── */
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-top: 4px;
+      padding: 0 2px;
+    }
+
+    /* ── Input bar ─────────────────────────────────────────────── */
+    .input-bar {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    #user-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 24px;
+      padding: 11px 18px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      resize: none;
+      min-height: 46px;
+      max-height: 130px;
+      outline: none;
+      transition: border 0.2s;
+      line-height: 1.5;
+    }
+
+    #user-input::placeholder { color: var(--text-faint); }
+
+    #user-input:focus { border-color: rgba(249,115,22,0.4); }
+
+    #send-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover  { background: #ea6c0a; transform: scale(1.05); }
+    #send-btn:active { transform: scale(0.95); }
+    #send-btn:disabled { background: var(--surface2); color: var(--text-faint); cursor: default; transform: none; }
+
+    /* ── Divider ─────────────────────────────────────────────────── */
+    .day-divider {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-faint);
+      position: relative;
+      margin: 4px 0;
+    }
+
+    .day-divider::before, .day-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: calc(50% - 60px);
+      height: 1px;
+      background: var(--border);
+    }
+
+    .day-divider::before { left: 0; }
+    .day-divider::after  { right: 0; }
+
+    /* ── Scheme result cards in message ──────────────────────────── */
+    .result-header {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    /* ── Info bar at bottom of input ─────────────────────────────── */
+    .hint {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-faint);
+      padding: 6px 20px 10px;
+      background: var(--surface);
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .bubble-wrap { max-width: 88%; }
+      .header-title { font-size: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+
+    <header>
+      <div class="logo-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="header-info">
+        <div class="header-title">Sarkar Yojana Agent</div>
+        <div class="header-sub">Powered by Llama 3.3 70B via Groq &nbsp;·&nbsp; India Government Schemes</div>
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        Live
+      </div>
+    </header>
+
+    <div id="messages" role="log" aria-live="polite" aria-label="Chat messages">
+      <div class="day-divider">Today</div>
+    </div>
+
+    Input
+    <div>
+      <div class="input-bar">
+        <textarea
+          id="user-input"
+          placeholder="Type your message… (Enter to send)"
+          rows="1"
+          aria-label="Message input"
+        ></textarea>
+        <button id="send-btn" aria-label="Send message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="hint">Connected to backend at localhost:8000 &nbsp;·&nbsp; Your profile is remembered in this session</div>
+    </div>
+  </div>
+
+  <script>
+    // ── Config ──────────────────────────────────────────────────────────────
+    const BACKEND = 'http://localhost:8000/chat';
+
+    // ── State ───────────────────────────────────────────────────────────────
+    let history = [];   // full conversation history sent to backend each turn
+    let isLoading = false;
+
+    // ── DOM refs ────────────────────────────────────────────────────────────
+    const messagesEl = document.getElementById('messages');
+    const inputEl    = document.getElementById('user-input');
+    const sendBtn    = document.getElementById('send-btn');
+
+    // ── Utilities ────────────────────────────────────────────────────────────
+
+    function now() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escHtml(t) {
+      return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    /**
+     * Convert simple markdown-ish text to HTML.
+     * Handles **bold**, numbered lists, bullet lists, and newlines.
+     */
+    function renderMarkdown(text) {
+      let html = escHtml(text);
+
+      // **bold**
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+      // Numbered list lines  "1. item"
+      html = html.replace(/^(\d+)\. (.+)$/gm, (_, n, item) =>
+        `<div class="step-item"><div class="step-num">${n}</div><div>${item}</div></div>`
+      );
+
+      // Bullet lines  "- item" or "• item"
+      html = html.replace(/^[-•] (.+)$/gm, (_, item) =>
+        `<div class="step-item"><div class="step-num">›</div><div>${item}</div></div>`
+      );
+
+      // newlines → <br> (but not inside step-items)
+      html = html.replace(/\n(?!<div)/g, '<br>');
+
+      return html;
+    }
+
+    // ── Append a message bubble ──────────────────────────────────────────────
+
+    function appendMessage(role, text, quickReplies = []) {
+      const row = document.createElement('div');
+      row.className = `msg-row ${role}`;
+
+      const avatarEl = document.createElement('div');
+      avatarEl.className = `avatar ${role === 'user' ? 'user' : 'bot'}`;
+      avatarEl.textContent = role === 'user' ? 'Me' : 'AI';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap';
+
+      const bubble = document.createElement('div');
+      bubble.className = `bubble ${role === 'user' ? 'user' : 'bot'}`;
+      bubble.innerHTML = renderMarkdown(text);
+      wrap.appendChild(bubble);
+
+      // quick reply buttons (only for bot messages)
+      if (quickReplies.length) {
+        const qrDiv = document.createElement('div');
+        qrDiv.className = 'quick-replies';
+        quickReplies.forEach(label => {
+          const btn = document.createElement('button');
+          btn.className = 'qr';
+          btn.textContent = label;
+          btn.onclick = () => {
+            qrDiv.remove();   // remove buttons after click
+            sendMessage(label);
+          };
+          qrDiv.appendChild(btn);
+        });
+        wrap.appendChild(qrDiv);
+      }
+
+      const timeEl = document.createElement('div');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = now();
+      wrap.appendChild(timeEl);
+
+      row.appendChild(avatarEl);
+      row.appendChild(wrap);
+      messagesEl.appendChild(row);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // ── Typing indicator ────────────────────────────────────────────────────
+
+    let typingEl = null;
+
+    function showTyping() {
+      const row = document.createElement('div');
+      row.className = 'msg-row assistant';
+      row.id = 'typing-row';
+
+      const av = document.createElement('div');
+      av.className = 'avatar bot';
+      av.textContent = 'AI';
+
+      const bub = document.createElement('div');
+      bub.className = 'bubble bot typing-bubble';
+      bub.innerHTML = '<span></span><span></span><span></span>';
+
+      row.appendChild(av);
+      row.appendChild(bub);
+      messagesEl.appendChild(row);
+      typingEl = row;
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function hideTyping() {
+      if (typingEl) { typingEl.remove(); typingEl = null; }
+    }
+
+    // ── Send a message ──────────────────────────────────────────────────────
+
+    async function sendMessage(text) {
+      const msg = (text || inputEl.value).trim();
+      if (!msg || isLoading) return;
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      isLoading = true;
+      sendBtn.disabled = true;
+
+      appendMessage('user', msg);
+
+      // Add to history
+      history.push({ role: 'user', content: msg });
+
+      showTyping();
+
+      try {
+        const res = await fetch(BACKEND, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history }),
+          signal: AbortSignal.timeout(30000)   // 30s timeout for tool calls
+        });
+
+        hideTyping();
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          appendMessage('assistant', `⚠️ Backend error: ${err.error || res.statusText}`);
+          isLoading = false;
+          sendBtn.disabled = false;
+          return;
+        }
+
+        const data = await res.json();
+
+        // Update history with the full updated list from backend
+        // (includes tool messages, assistant messages, etc.)
+        history = (data.messages || []).filter(
+          m => m.role === 'user' || m.role === 'assistant'
+        ).slice(-6);
+
+        const reply = data.reply || '(empty response)';
+        appendMessage('assistant', reply, suggestQuickReplies(reply));
+
+      } catch (err) {
+        hideTyping();
+        if (err.name === 'TimeoutError') {
+          appendMessage('assistant',
+            '⏱️ Request timed out. The agent is thinking deeply — please try again.\n\n' +
+            '**Tip:** Make sure your backend is running:\n```\npython agent_backend.py\n```');
+        } else {
+          appendMessage('assistant',
+            '⚠️ Could not reach the backend at `localhost:8000`.\n\n' +
+            'Please start the server first:\n' +
+            '1. `pip install fastapi uvicorn groq`\n' +
+            '2. `export GROQ_API_KEY="gsk_..."`\n' +
+            '3. `python agent_backend.py`',
+            ['Retry', 'Tell me more']
+          );
+        }
+      }
+
+      isLoading = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
+    }
+
+    // ── Smart quick-reply suggestions based on agent reply ──────────────────
+
+    function suggestQuickReplies(reply) {
+      const lower = reply.toLowerCase();
+      if (lower.includes('name') || lower.includes('welcome') || lower.includes('namaste'))
+        return ['My name is Raj', 'My name is Priya', 'My name is Amit'];
+      if (lower.includes('age'))
+        return ['I am 20 years old', 'I am 25 years old', 'I am 35 years old'];
+      if (lower.includes('income'))
+        return ['Under Rs 1 lakh', 'Rs 1 to 3 lakh', 'Rs 3 to 6 lakh', 'Above Rs 6 lakh'];
+      if (lower.includes('category') || lower.includes('sc/st'))
+        return ['General', 'OBC', 'SC', 'ST'];
+      if (lower.includes('state'))
+        return ['Gujarat', 'Maharashtra', 'Uttar Pradesh', 'Rajasthan', 'Karnataka'];
+      if (lower.includes('occupation'))
+        return ['Student', 'Farmer', 'Self-employed', 'Salaried', 'Unemployed'];
+      if (lower.includes('scheme') && lower.includes('found'))
+        return ['How to apply for the first one?', 'Show me documents needed', 'Am I really eligible?'];
+      if (lower.includes('document') || lower.includes('step'))
+        return ['I want to apply now', 'Find more schemes', 'Start over'];
+      return [];
+    }
+
+    // ── Auto-resize textarea ─────────────────────────────────────────────────
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + 'px';
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    sendBtn.addEventListener('click', () => sendMessage());
+
+    // ── Boot: trigger a greeting from the agent ──────────────────────────────
+
+    async function boot() {
+      showTyping();
+      try {
+        const res = await fetch(BACKEND, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            messages: [{ role: 'user', content: 'Hello, I want to find government schemes I qualify for.' }]
+          }),
+          signal: AbortSignal.timeout(15000)
+        });
+        hideTyping();
+        if (res.ok) {
+          const data = await res.json();
+          history = [
+            { role: 'user', content: 'Hello, I want to find government schemes I qualify for.' },
+            { role: 'assistant', content: data.reply }
+          ];
+          appendMessage('assistant', data.reply, suggestQuickReplies(data.reply));
+        } else {
+          throw new Error('Backend error');
+        }
+      } catch {
+        hideTyping();
+        appendMessage('assistant',
+          '**Namaste! 🙏 Welcome to Sarkar Yojana Agent.**\n\n' +
+          'I help Indian citizens find government schemes they qualify for — scholarships, health insurance, business loans, farmer benefits, and more!\n\n' +
+          '⚠️ **Backend not connected.** Start the Python server to get live AI responses:\n\n' +
+          '1. `pip install fastapi uvicorn groq`\n' +
+          '2. `export GROQ_API_KEY="gsk_..."`\n' +
+          '3. `python agent_backend.py`\n\n' +
+          'Once running, **refresh this page** and we\'ll get started!',
+          []
+        );
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+<!------------------- UPDATED CODE  --------------------->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarkar Yojana — Scheme Eligibility Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & Root ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Core palette */
+      --ink:        #0c0e14;
+      --ink2:       #13161f;
+      --ink3:       #1c2030;
+      --ink4:       #242840;
+      --veil:       rgba(255,255,255,0.04);
+      --veil2:      rgba(255,255,255,0.08);
+      --border:     rgba(255,255,255,0.07);
+      --border2:    rgba(255,255,255,0.11);
+
+      /* Accent — Saffron gold */
+      --fire:       #f59e0b;
+      --fire-dim:   rgba(245,158,11,0.10);
+      --fire-glow:  rgba(245,158,11,0.22);
+      --fire-dark:  #d97706;
+
+      /* Accent 2 — Emerald */
+      --jade:       #10b981;
+      --jade-dim:   rgba(16,185,129,0.10);
+
+      /* Text */
+      --text:       #e8eaf0;
+      --text-2:     #9ba3b5;
+      --text-3:     #5a6275;
+
+      /* Chat */
+      --user-bg:    rgba(16,185,129,0.08);
+      --user-bdr:   rgba(16,185,129,0.18);
+      --bot-bg:     rgba(255,255,255,0.03);
+      --bot-bdr:    rgba(255,255,255,0.07);
+
+      --radius-sm:  8px;
+      --radius:     14px;
+      --radius-lg:  20px;
+
+      --font:       'DM Sans', sans-serif;
+      --serif:      'Cormorant Garamond', Georgia, serif;
+      --mono:       'DM Mono', monospace;
+
+      --sidebar-w:  260px;
+      --hdr-h:      60px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    /* ─── Page transition wrapper ────────────────────────────────── */
+    .page {
+      position: fixed;
+      inset: 0;
+      transition: opacity 0.45s cubic-bezier(.4,0,.2,1), transform 0.45s cubic-bezier(.4,0,.2,1);
+    }
+
+    .page.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px);
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       AUTH PAGE
+    ════════════════════════════════════════════════════════════════ */
+    #auth-page {
+      display: flex;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Left panel — brand */
+    .auth-brand {
+      flex: 1;
+      background: linear-gradient(145deg, #0e1120 0%, #151929 60%, #1a1e32 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-brand::before {
+      content: '';
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,158,11,0.13) 0%, transparent 65%);
+      top: -80px;
+      left: -80px;
+    }
+
+    .auth-brand::after {
+      content: '';
+      position: absolute;
+      bottom: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 65%);
+    }
+
+    .chakra-bg {
+      position: absolute;
+      right: 20px;        /* ← change this value (increase = more left) */
+      top: 50%;
+      transform: translateY(-50%);
+      width: 420px;
+      height: 420px;
+      opacity: 0.07;
+      animation: slow-spin 80s linear infinite;
+    }
+
+    @keyframes slow-spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(245,158,11,0.06));
+      border: 1px solid rgba(245,158,11,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-logo svg { width: 26px; height: 26px; }
+
+    .brand-wordmark {
+      font-family: var(--serif);
+      font-size: 42px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--text);
+      position: relative;
+      z-index: 1;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-wordmark em {
+      font-style: italic;
+      color: var(--fire);
+    }
+
+    .brand-tagline {
+      margin-top: 18px;
+      font-size: 15px;
+      color: var(--text-2);
+      max-width: 320px;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 36px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: var(--veil2);
+      border: 1px solid var(--border2);
+      font-size: 12.5px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-pill .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--fire);
+    }
+
+    .brand-stat {
+      display: flex;
+      gap: 36px;
+      margin-top: 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-item {}
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--fire);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* Right panel — form */
+    .auth-form-panel {
+      width: 440px;
+      flex-shrink: 0;
+      background: var(--ink2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 44px;
+      overflow-y: auto;
+    }
+
+    .form-head {
+      margin-bottom: 32px;
+    }
+
+    .form-head h2 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .form-head p {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-top: 5px;
+    }
+
+    .tab-row {
+      display: flex;
+      background: var(--ink3);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.22s;
+    }
+
+    .tab-btn.active {
+      background: var(--ink4);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--ink3);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-input::placeholder { color: var(--text-3); }
+    .field-input:focus {
+      border-color: rgba(245,158,11,0.45);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.08);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--fire);
+      color: #0c0e14;
+      font-family: var(--font);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s, box-shadow 0.2s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary:hover {
+      background: var(--fire-dark);
+      box-shadow: 0 4px 20px rgba(245,158,11,0.3);
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+      margin: 18px 0;
+      position: relative;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: calc(50% - 30px);
+      height: 1px;
+      background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after { right: 0; }
+
+    .demo-note {
+      font-size: 12.5px;
+      color: var(--text-3);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 20px;
+    }
+
+    .demo-note span { color: var(--fire); cursor: pointer; }
+    .demo-note span:hover { text-decoration: underline; }
+
+    /* signup-only fields */
+    .signup-only { display: none; }
+
+    /* ════════════════════════════════════════════════════════════════
+       MAIN APP
+    ════════════════════════════════════════════════════════════════ */
+    #app-page {
+      display: flex;
+      height: 100%;
+    }
+
+    /* ─── Sidebar ─────────────────────────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--ink2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-logo {
+      padding: 18px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .s-logo-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--fire-dim);
+      border: 1px solid var(--fire-glow);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .s-logo-icon svg { width: 17px; height: 17px; }
+
+    .s-logo-text { flex: 1; }
+    .s-logo-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .s-logo-sub { font-size: 11px; color: var(--text-3); }
+
+    .sidebar-new-btn {
+      margin: 14px 12px;
+      padding: 10px 14px;
+      background: var(--veil);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--text-2);
+      font-family: var(--font);
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.18s;
+    }
+
+    .sidebar-new-btn:hover {
+      background: var(--fire-dim);
+      border-color: var(--fire-glow);
+      color: var(--fire);
+    }
+
+    .sidebar-section-label {
+      padding: 10px 16px 5px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-3);
+    }
+
+    .chat-history {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px 10px;
+    }
+
+    .chat-history::-webkit-scrollbar { width: 3px; }
+    .chat-history::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .hist-item:hover, .hist-item.active {
+      background: var(--veil2);
+    }
+
+    .hist-item .hi-icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      background: var(--ink3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+
+    .hist-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .hist-title {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-time { font-size: 11px; color: var(--text-3); }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .user-card:hover { background: var(--veil); }
+
+    .user-avatar {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--fire) 0%, #ef4444 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-role { font-size: 11px; color: var(--text-3); }
+
+    .logout-btn {
+      padding: 5px;
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      border-radius: 5px;
+      transition: color 0.15s, background 0.15s;
+      display: flex;
+      align-items: center;
+    }
+
+    .logout-btn:hover { color: var(--text); background: var(--veil2); }
+
+    /* ─── Main chat area ─────────────────────────────────────────── */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--ink);
+    }
+
+    /* Top bar */
+    .chat-topbar {
+      height: var(--hdr-h);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 14px;
+      flex-shrink: 0;
+      background: rgba(12,14,20,0.7);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-title {
+      flex: 1;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--jade);
+      background: var(--jade-dim);
+      border: 1px solid rgba(16,185,129,0.18);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--jade);
+      animation: blink 2.4s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    /* ─── Chat messages ──────────────────────────────────────────── */
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #messages::-webkit-scrollbar { width: 4px; }
+    #messages::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    /* greeting hero block */
+    .greeting-hero {
+      padding: 44px 52px 32px;
+      border-bottom: 1px solid var(--border);
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .greeting-time {
+      font-size: 12px;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .greeting-name {
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .greeting-name .name-highlight { color: var(--fire); font-style: italic; }
+
+    .greeting-sub {
+      font-size: 14.5px;
+      color: var(--text-2);
+      margin-top: 8px;
+      max-width: 520px;
+    }
+
+    .greeting-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .g-chip {
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: var(--veil);
+      border: 1px solid var(--border2);
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .g-chip:hover {
+      background: var(--fire-dim);
+      border-color: var(--fire-glow);
+      color: var(--fire);
+    }
+
+    /* message feed */
+    .msg-feed {
+      padding: 20px 52px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row {
+      display: flex;
+      gap: 14px;
+      animation: fadeUp 0.28s ease both;
+    }
+
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .avatar.bot {
+      background: var(--fire-dim);
+      color: var(--fire);
+      border: 1px solid rgba(245,158,11,0.2);
+    }
+
+    .avatar.user {
+      background: linear-gradient(135deg, var(--fire), #ef4444);
+      color: #fff;
+    }
+
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 72%; }
+    .msg-row.user .bubble-wrap { align-items: flex-end; }
+
+    .bubble {
+      padding: 13px 17px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    .bubble.bot {
+      background: var(--bot-bg);
+      border: 1px solid var(--bot-bdr);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble.user {
+      background: var(--user-bg);
+      border: 1px solid var(--user-bdr);
+      border-bottom-right-radius: 4px;
+      color: #d1fae5;
+    }
+
+    .bubble strong { color: var(--fire); font-weight: 600; }
+    .bubble code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--veil2);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--fire);
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      margin-top: 5px;
+    }
+
+    .step-num {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--fire-dim);
+      color: var(--fire);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-3);
+      padding: 0 2px;
+    }
+
+    /* quick replies */
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .qr {
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      background: var(--ink3);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: var(--font);
+    }
+
+    .qr:hover {
+      border-color: var(--fire-glow);
+      color: var(--fire);
+      background: var(--fire-dim);
+    }
+
+    /* typing */
+    .typing-bub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 15px 18px;
+    }
+
+    .typing-bub span {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--fire);
+      opacity: 0.45;
+      animation: tdot 1.3s ease-in-out infinite;
+    }
+
+    .typing-bub span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-bub span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes tdot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+      30%            { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* ─── Input area ─────────────────────────────────────────────── */
+    .input-area {
+      flex-shrink: 0;
+      padding: 14px 52px 20px;
+      background: var(--ink);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--ink2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-lg);
+      padding: 10px 10px 10px 18px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-box:focus-within {
+      border-color: rgba(245,158,11,0.35);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.07);
+    }
+
+    #user-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14.5px;
+      outline: none;
+      resize: none;
+      min-height: 28px;
+      max-height: 140px;
+      line-height: 1.6;
+      padding-top: 2px;
+    }
+
+    #user-input::placeholder { color: var(--text-3); }
+
+    #send-btn {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: var(--fire);
+      color: #0c0e14;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s, transform 0.12s;
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover { background: var(--fire-dark); }
+    #send-btn:active { transform: scale(0.93); }
+    #send-btn:disabled { background: var(--ink4); color: var(--text-3); cursor: default; transform: none; }
+
+    .input-hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 9px;
+    }
+
+    /* ─── Empty state placeholder in feed ───────────────────────── */
+    .empty-feed {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .empty-inner {
+      text-align: center;
+      opacity: 0.45;
+    }
+
+    .empty-inner svg { width: 40px; height: 40px; color: var(--text-3); margin-bottom: 12px; }
+    .empty-inner p { font-size: 14px; color: var(--text-3); }
+
+    /* ─── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .auth-brand { display: none; }
+      .auth-form-panel { width: 100%; padding: 40px 30px; }
+      .sidebar { display: none; }
+      .greeting-hero, .msg-feed, .input-area { padding-left: 20px; padding-right: 20px; }
+      .bubble-wrap { max-width: 88%; }
+    }
+
+    @media (max-width: 600px) {
+      .greeting-name { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     AUTH PAGE
+════════════════════════════════════════════════════════════════ -->
+<div class="page" id="auth-page">
+
+  <!-- Left: branding -->
+  <div class="auth-brand">
+    <!-- Ashoka Chakra — accurate 24-spoke Dharma Chakra (mathematically precise) -->
+        <svg class="chakra-bg" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <g id="ck-unit">
+          <polygon points="198.6,170 201.4,170 202,34 198,34" fill="white"/>
+          <circle cx="200" cy="34" r="4.5" fill="white"/>
+        </g>
+      </defs>
+      <circle cx="200" cy="200" r="191" stroke="white" stroke-width="1.5" fill="none"/>
+      <circle cx="200" cy="200" r="179" stroke="white" stroke-width="24" fill="none"/>
+      <circle cx="200" cy="200" r="166" stroke="white" stroke-width="1.5" fill="none"/>
+      <use href="#ck-unit" transform="rotate(0   200 200)"/>
+      <use href="#ck-unit" transform="rotate(15  200 200)"/>
+      <use href="#ck-unit" transform="rotate(30  200 200)"/>
+      <use href="#ck-unit" transform="rotate(45  200 200)"/>
+      <use href="#ck-unit" transform="rotate(60  200 200)"/>
+      <use href="#ck-unit" transform="rotate(75  200 200)"/>
+      <use href="#ck-unit" transform="rotate(90  200 200)"/>
+      <use href="#ck-unit" transform="rotate(105 200 200)"/>
+      <use href="#ck-unit" transform="rotate(120 200 200)"/>
+      <use href="#ck-unit" transform="rotate(135 200 200)"/>
+      <use href="#ck-unit" transform="rotate(150 200 200)"/>
+      <use href="#ck-unit" transform="rotate(165 200 200)"/>
+      <use href="#ck-unit" transform="rotate(180 200 200)"/>
+      <use href="#ck-unit" transform="rotate(195 200 200)"/>
+      <use href="#ck-unit" transform="rotate(210 200 200)"/>
+      <use href="#ck-unit" transform="rotate(225 200 200)"/>
+      <use href="#ck-unit" transform="rotate(240 200 200)"/>
+      <use href="#ck-unit" transform="rotate(255 200 200)"/>
+      <use href="#ck-unit" transform="rotate(270 200 200)"/>
+      <use href="#ck-unit" transform="rotate(285 200 200)"/>
+      <use href="#ck-unit" transform="rotate(300 200 200)"/>
+      <use href="#ck-unit" transform="rotate(315 200 200)"/>
+      <use href="#ck-unit" transform="rotate(330 200 200)"/>
+      <use href="#ck-unit" transform="rotate(345 200 200)"/>
+      <circle cx="200" cy="200" r="30" fill="white"/>
+      <circle cx="200" cy="200" r="18" stroke="black" stroke-width="2" stroke-opacity="0.18" fill="none"/>
+      <circle cx="200" cy="200" r="6" fill="white"/>
+    </svg>
+
+    <div class="brand-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+
+    <div class="brand-wordmark">Sarkar<br /><em>Yojana</em></div>
+
+    <p class="brand-tagline">
+      Your intelligent guide to every Indian government welfare scheme — scholarships, insurance, farming benefits, housing loans, and more.
+    </p>
+
+    <div class="brand-pills">
+      <div class="brand-pill"><div class="dot"></div>Central Schemes</div>
+      <div class="brand-pill"><div class="dot"></div>State Schemes</div>
+      <div class="brand-pill"><div class="dot"></div>AI Eligibility Check</div>
+      <div class="brand-pill"><div class="dot"></div>Application guidance</div>
+    </div>
+
+    <div class="brand-stat">
+      <div class="stat-item">
+        <div class="stat-num">85+</div>
+        <div class="stat-label">Schemes covered</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">28</div>
+        <div class="stat-label">States & UTs</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">AI</div>
+        <div class="stat-label">Powered</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: form -->
+  <div class="auth-form-panel">
+    <div class="form-head">
+      <h2 id="form-title">Welcome back</h2>
+      <p id="form-sub">Sign in to continue to your account</p>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div class="field-group">
+      <div class="signup-only" id="field-name-wrap">
+        <label class="field-label">Full Name</label>
+        <input class="field-input" type="text" id="field-name" placeholder="e.g. Rudram Mohite" autocomplete="name" />
+      </div>
+
+      <div>
+        <label class="field-label">Email</label>
+        <input class="field-input" type="email" id="field-email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+
+      <div>
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="field-pass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+      <div class="signup-only" id="field-state-wrap">
+        <label class="field-label">Your State</label>
+        <select class="field-input" id="field-state">
+          <option value="">Select your state…</option>
+          <option>Gujarat</option><option>Maharashtra</option><option>Rajasthan</option>
+          <option>Uttar Pradesh</option><option>Madhya Pradesh</option><option>Karnataka</option>
+          <option>Tamil Nadu</option><option>West Bengal</option><option>Andhra Pradesh</option>
+          <option>Telangana</option><option>Bihar</option><option>Odisha</option>
+          <option>Jharkhand</option><option>Chhattisgarh</option><option>Punjab</option>
+          <option>Haryana</option><option>Delhi</option><option>Kerala</option>
+          <option>Assam</option><option>Uttarakhand</option><option>Himachal Pradesh</option>
+          <option>Goa</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="auth-btn" onclick="handleAuth()">Sign In</button>
+
+    <div class="divider">or continue quickly</div>
+
+    <!-- <button class="btn-primary" style="background:var(--ink3);color:var(--text);border:1px solid var(--border2);" onclick="demoLogin()">
+      ⚡ Try Demo (No Sign Up)
+    </button> -->
+
+    <p class="demo-note" id="form-toggle-note">
+      Don't have an account? <span onclick="switchTab('signup')">Create one free</span>
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     MAIN APP PAGE
+════════════════════════════════════════════════════════════════ -->
+<div class="page hidden" id="app-page">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="s-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="s-logo-text">
+        <div class="s-logo-name">Sarkar Yojana</div>
+        <div class="s-logo-sub">Scheme Eligibility AI</div>
+      </div>
+    </div>
+
+    <button class="sidebar-new-btn" onclick="newChat()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New conversation
+    </button>
+
+    <div class="sidebar-section-label">Recent</div>
+
+    <div class="chat-history" id="chat-history">
+      <div class="hist-item active">
+        <div class="hi-icon">🎯</div>
+        <div class="hist-text">
+          <div class="hist-title">Scheme eligibility check</div>
+          <div class="hist-time">Just now</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">R</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Demo User</div>
+          <div class="user-role">Citizen</div>
+        </div>
+        <button class="logout-btn" onclick="logout()" title="Sign out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Chat main -->
+  <div class="chat-main">
+
+    <!-- Top bar -->
+    <div class="chat-topbar">
+      <div class="topbar-title">Government Scheme Advisor</div>
+      <div class="status-chip">
+        <div class="status-dot"></div>
+        AI Active
+      </div>
+    </div>
+
+    <!-- Message area -->
+    <div id="messages">
+      <!-- Greeting hero injected by JS -->
+      <div class="empty-feed" id="empty-state">
+        <div class="empty-inner">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <p>Starting your session…</p>
+        </div>
+      </div>
+      <div class="msg-feed" id="msg-feed"></div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-box">
+        <textarea
+          id="user-input"
+          placeholder="Ask about any government scheme…"
+          rows="1"
+          aria-label="Message input"
+        ></textarea>
+        <button id="send-btn" aria-label="Send">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Made in India · Sarkar Yojana AI · 2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- <script>
+  // ── Config ─────────────────────────────────────────────────────────
+  const BACKEND = 'http://localhost:8000/chat';
+
+  // ── State ──────────────────────────────────────────────────────────
+  let currentUser = null;
+  let history = [];
+  let isLoading = false;
+  let authMode = 'login';
+
+  // ── DOM ────────────────────────────────────────────────────────────
+  const authPage  = document.getElementById('auth-page');
+  const appPage   = document.getElementById('app-page');
+  const msgFeed   = document.getElementById('msg-feed');
+  const inputEl   = document.getElementById('user-input');
+  const sendBtn   = document.getElementById('send-btn');
+
+  // ── Auth helpers ───────────────────────────────────────────────────
+
+  function switchTab(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+    document.getElementById('tab-login').classList.toggle('active', isLogin);
+    document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+    document.querySelectorAll('.signup-only').forEach(el => el.style.display = isLogin ? 'none' : 'block');
+    document.getElementById('form-title').textContent = isLogin ? 'Welcome back' : 'Create your account';
+    document.getElementById('form-sub').textContent   = isLogin ? 'Sign in to continue to your account' : 'Free forever · No credit card needed';
+    document.getElementById('auth-btn').textContent   = isLogin ? 'Sign In' : 'Create Account';
+    document.getElementById('form-toggle-note').innerHTML = isLogin
+      ? `Don't have an account? <span onclick="switchTab('signup')">Create one free</span>`
+      : `Already have an account? <span onclick="switchTab('login')">Sign in</span>`;
+  }
+
+  function handleAuth() {
+    const name  = (document.getElementById('field-name')?.value || '').trim();
+    const email = document.getElementById('field-email').value.trim();
+    const pass  = document.getElementById('field-pass').value;
+
+    if (!email || !pass) { alert('Please fill in all fields.'); return; }
+    if (authMode === 'signup' && !name) { alert('Please enter your name.'); return; }
+
+    const displayName = authMode === 'signup'
+      ? name
+      : email.split('@')[0].replace(/[^a-zA-Z]/g, ' ').trim() || 'User';
+
+    loginAs(capitalise(displayName));
+  }
+
+  function demoLogin() {
+    const demos = ['Rahul', 'Priya', 'Amit', 'Sneha', 'Vikram'];
+    loginAs(demos[Math.floor(Math.random() * demos.length)]);
+  }
+
+  function capitalise(s) {
+    return s.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function loginAs(name) {
+    currentUser = { name };
+    authPage.classList.add('hidden');
+    appPage.classList.remove('hidden');
+
+    document.getElementById('sidebar-name').textContent = name;
+    document.getElementById('sidebar-avatar').textContent = name.charAt(0).toUpperCase();
+
+    buildGreeting(name);
+    boot();
+  }
+
+  function logout() {
+    currentUser = null;
+    history = [];
+    msgFeed.innerHTML = '';
+    document.getElementById('empty-state').style.display = 'flex';
+    appPage.classList.add('hidden');
+    authPage.classList.remove('hidden');
+  }
+
+  function newChat() {
+    history = [];
+    msgFeed.innerHTML = '';
+    if (currentUser) {
+      buildGreeting(currentUser.name);
+      boot();
+    }
+  }
+
+  // ── Greeting ───────────────────────────────────────────────────────
+
+  function timeGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good Morning';
+    if (h < 17) return 'Good Afternoon';
+    if (h < 21) return 'Good Evening';
+    return 'Good Night';
+  }
+
+  function buildGreeting(name) {
+    const existing = document.getElementById('greeting-hero');
+    if (existing) existing.remove();
+    document.getElementById('empty-state').style.display = 'none';
+
+    const hero = document.createElement('div');
+    hero.className = 'greeting-hero';
+    hero.id = 'greeting-hero';
+    hero.innerHTML = `
+      <div class="greeting-time">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div>
+      <div class="greeting-name">${timeGreeting()},<br/><span class="name-highlight">${name}</span> 👋</div>
+      <p class="greeting-sub">I can help you find government schemes you qualify for — scholarships, health insurance, farming benefits, business loans, and more.</p>
+      <div class="greeting-chips">
+        <button class="g-chip" onclick="quickSend('What schemes am I eligible for?')">🎯 Check my eligibility</button>
+        <button class="g-chip" onclick="quickSend('Show me farmer schemes')">🌾 Farmer schemes</button>
+        <button class="g-chip" onclick="quickSend('Student scholarship schemes')">🎓 Scholarships</button>
+        <button class="g-chip" onclick="quickSend('Health insurance government schemes')">🏥 Health schemes</button>
+        <button class="g-chip" onclick="quickSend('Housing and home loan schemes')">🏠 Housing loans</button>
+      </div>
+    `;
+    document.getElementById('messages').insertBefore(hero, msgFeed);
+  }
+
+  function quickSend(text) {
+    inputEl.value = text;
+    sendMessage();
+  }
+
+  // ── Utilities ──────────────────────────────────────────────────────
+
+  function now() {
+    return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderMarkdown(text) {
+    let html = escHtml(text);
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/^(\d+)\. (.+)$/gm, (_, n, item) =>
+      `<div class="step-item"><div class="step-num">${n}</div><div>${item}</div></div>`
+    );
+    html = html.replace(/^[-•] (.+)$/gm, (_, item) =>
+      `<div class="step-item"><div class="step-num">›</div><div>${item}</div></div>`
+    );
+    html = html.replace(/\n(?!<div)/g, '<br>');
+    return html;
+  }
+
+  // ── Append message ─────────────────────────────────────────────────
+
+  function appendMessage(role, text, quickReplies = []) {
+    const row = document.createElement('div');
+    row.className = `msg-row ${role}`;
+
+    const avatarEl = document.createElement('div');
+    avatarEl.className = `avatar ${role === 'user' ? 'user' : 'bot'}`;
+    avatarEl.textContent = role === 'user' ? (currentUser?.name?.charAt(0) || 'U') : 'AI';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap';
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${role === 'user' ? 'user' : 'bot'}`;
+    bubble.innerHTML = renderMarkdown(text);
+    wrap.appendChild(bubble);
+
+    if (quickReplies.length) {
+      const qrDiv = document.createElement('div');
+      qrDiv.className = 'quick-replies';
+      quickReplies.forEach(label => {
+        const btn = document.createElement('button');
+        btn.className = 'qr';
+        btn.textContent = label;
+        btn.onclick = () => { qrDiv.remove(); sendMessage(label); };
+        qrDiv.appendChild(btn);
+      });
+      wrap.appendChild(qrDiv);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    const timeEl = document.createElement('div');
+    timeEl.className = 'msg-time';
+    timeEl.textContent = now();
+    meta.appendChild(timeEl);
+    wrap.appendChild(meta);
+
+    row.appendChild(avatarEl);
+    row.appendChild(wrap);
+    msgFeed.appendChild(row);
+    msgFeed.parentElement.scrollTop = msgFeed.parentElement.scrollHeight;
+  }
+
+  // ── Typing ─────────────────────────────────────────────────────────
+
+  let typingEl = null;
+
+  function showTyping() {
+    const row = document.createElement('div');
+    row.className = 'msg-row assistant';
+    row.id = 'typing-row';
+    const av = document.createElement('div');
+    av.className = 'avatar bot';
+    av.textContent = 'AI';
+    const bub = document.createElement('div');
+    bub.className = 'bubble bot typing-bub';
+    bub.innerHTML = '<span></span><span></span><span></span>';
+    row.appendChild(av);
+    row.appendChild(bub);
+    msgFeed.appendChild(row);
+    typingEl = row;
+    msgFeed.parentElement.scrollTop = msgFeed.parentElement.scrollHeight;
+  }
+
+  function hideTyping() {
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+  }
+
+  // ── Send ───────────────────────────────────────────────────────────
+
+  async function sendMessage(text) {
+    const msg = (text || inputEl.value).trim();
+    if (!msg || isLoading) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    isLoading = true;
+    sendBtn.disabled = true;
+
+    appendMessage('user', msg);
+    history.push({ role: 'user', content: msg });
+    showTyping();
+
+    try {
+      const res = await fetch(BACKEND, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+        signal: AbortSignal.timeout(30000)
+      });
+
+      hideTyping();
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        appendMessage('assistant', `⚠️ Backend error: ${err.error || res.statusText}`);
+      } else {
+        const data = await res.json();
+        history = (data.messages || [])
+          .filter(m => m.role === 'user' || m.role === 'assistant')
+          .slice(-6);
+        const reply = data.reply || '(empty response)';
+        appendMessage('assistant', reply, suggestQuickReplies(reply));
+      }
+
+    } catch (err) {
+      hideTyping();
+      if (err.name === 'TimeoutError') {
+        appendMessage('assistant', '⏱️ Request timed out. Please try again.');
+      } else {
+        appendMessage('assistant',
+          '⚠️ Could not reach the backend at `localhost:8000`.\n\nTo start the server:\n1. `pip install fastapi uvicorn groq`\n2. `export GROQ_API_KEY="gsk_..."`\n3. `python agent_backend.py`',
+          ['Retry', 'Tell me more']
+        );
+      }
+    }
+
+    isLoading = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+
+  // ── Quick reply suggestions ────────────────────────────────────────
+
+  function suggestQuickReplies(reply) {
+    const lower = reply.toLowerCase();
+    if (lower.includes('name') || lower.includes('welcome') || lower.includes('namaste'))
+      return ['My name is Raj', 'My name is Priya', 'My name is Amit'];
+    if (lower.includes('age'))
+      return ['I am 20 years old', 'I am 25 years old', 'I am 35 years old'];
+    if (lower.includes('income'))
+      return ['Under ₹1 lakh', '₹1–3 lakh', '₹3–6 lakh', 'Above ₹6 lakh'];
+    if (lower.includes('category') || lower.includes('sc/st'))
+      return ['General', 'OBC', 'SC', 'ST'];
+    if (lower.includes('state'))
+      return ['Gujarat', 'Maharashtra', 'Uttar Pradesh', 'Rajasthan', 'Karnataka'];
+    if (lower.includes('occupation'))
+      return ['Student', 'Farmer', 'Self-employed', 'Salaried', 'Unemployed'];
+    if (lower.includes('scheme') && lower.includes('found'))
+      return ['How to apply?', 'Documents needed?', 'Am I eligible?'];
+    if (lower.includes('document') || lower.includes('step'))
+      return ['I want to apply now', 'Find more schemes', 'Start over'];
+    return [];
+  }
+
+  // ── Boot greeting from agent ───────────────────────────────────────
+
+  async function boot() {
+    showTyping();
+    try {
+      const res = await fetch(BACKEND, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: `Hello, my name is ${currentUser?.name || 'User'}. I want to find government schemes I qualify for.` }]
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      hideTyping();
+      if (res.ok) {
+        const data = await res.json();
+        history = [
+          { role: 'user', content: `Hello, my name is ${currentUser?.name}. I want to find government schemes I qualify for.` },
+          { role: 'assistant', content: data.reply }
+        ];
+        appendMessage('assistant', data.reply, suggestQuickReplies(data.reply));
+      } else throw new Error('Backend error');
+    } catch {
+      hideTyping();
+      appendMessage('assistant',
+        `**Namaste, ${currentUser?.name || 'there'}! 🙏**\n\nI'm your personal government scheme advisor. I'll help you discover schemes you qualify for — whether it's scholarships, health insurance, farming subsidies, housing loans, or business support.\n\nTo get started, just tell me a bit about yourself — your age, income range, occupation, and state.\n\n⚠️ **Note:** The AI backend isn't connected right now. Start the Python server to get live responses.`,
+        ['Tell me about yourself', 'Check farmer schemes', 'I am a student']
+      );
+    }
+  }
+
+  // ── Input auto-resize ──────────────────────────────────────────────
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  });
+
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  sendBtn.addEventListener('click', () => sendMessage());
+
+  // ── Init auth tab ──────────────────────────────────────────────────
+  switchTab('login');
+</script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+<script>
+  // ── Config ──────────────────────────────────────────────────────────────────
+  const AGENT_API = 'http://localhost:8000/chat';
+  const AUTH_API  = 'http://localhost:8001/auth';
+
+  // ── State ────────────────────────────────────────────────────────────────────
+  let currentUser  = null;
+  let accessToken  = null;
+  let history      = [];
+  let isLoading    = false;
+  let authMode     = 'login';
+
+  // ── DOM ──────────────────────────────────────────────────────────────────────
+  const authPage = document.getElementById('auth-page');
+  const appPage  = document.getElementById('app-page');
+  const msgFeed  = document.getElementById('msg-feed');
+  const inputEl  = document.getElementById('user-input');
+  const sendBtn  = document.getElementById('send-btn');
+
+  // ── Token persistence ────────────────────────────────────────────────────────
+
+  function saveToken(token, user) {
+    localStorage.setItem('sy_token', token);
+    localStorage.setItem('sy_user',  JSON.stringify(user));
+  }
+
+  function clearToken() {
+    localStorage.removeItem('sy_token');
+    localStorage.removeItem('sy_user');
+  }
+
+  function loadToken() {
+    const token = localStorage.getItem('sy_token');
+    const user  = localStorage.getItem('sy_user');
+    if (token && user) {
+      try { return { token, user: JSON.parse(user) }; }
+      catch { return null; }
+    }
+    return null;
+  }
+
+  // ── Auth tab switcher ─────────────────────────────────────────────────────────
+
+  function switchTab(mode) {
+    authMode = mode;
+    const isLogin = mode === 'login';
+    document.getElementById('tab-login').classList.toggle('active',  isLogin);
+    document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+    document.querySelectorAll('.signup-only').forEach(el =>
+      el.style.display = isLogin ? 'none' : 'block'
+    );
+    document.getElementById('form-title').textContent = isLogin ? 'Welcome back'            : 'Create your account';
+    document.getElementById('form-sub').textContent   = isLogin ? 'Sign in to your account' : 'Free forever · No credit card needed';
+    document.getElementById('auth-btn').textContent   = isLogin ? 'Sign In'                 : 'Create Account';
+    document.getElementById('form-toggle-note').innerHTML = isLogin
+      ? `Don't have an account? <span onclick="switchTab('signup')">Create one free</span>`
+      : `Already have an account? <span onclick="switchTab('login')">Sign in</span>`;
+  }
+
+  // ── Handle Sign In / Register button ─────────────────────────────────────────
+
+  async function handleAuth() {
+    const btn      = document.getElementById('auth-btn');
+    const email    = document.getElementById('field-email').value.trim();
+    const password = document.getElementById('field-pass').value;
+    const name     = document.getElementById('field-name')?.value.trim() || '';
+    const state    = document.getElementById('field-state')?.value || '';
+
+    clearAuthError();
+    if (!email || !password)            { showAuthError('Please fill in all fields.');              return; }
+    if (authMode === 'signup' && !name) { showAuthError('Please enter your full name.');            return; }
+    if (password.length < 6)           { showAuthError('Password must be at least 6 characters.'); return; }
+
+    btn.disabled    = true;
+    btn.textContent = authMode === 'login' ? 'Signing in…' : 'Creating account…';
+
+    try {
+      const endpoint = authMode === 'login' ? '/login' : '/register';
+      const body     = authMode === 'login'
+        ? { email, password }
+        : { full_name: name, email, password, state };
+
+      const res  = await fetch(AUTH_API + endpoint, {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify(body),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        showAuthError(data.detail || 'Something went wrong. Please try again.');
+        return;
+      }
+
+      accessToken = data.access_token;
+      currentUser = data.user;
+      saveToken(accessToken, currentUser);
+      enterApp(currentUser);
+
+    } catch {
+      showAuthError('Cannot reach auth server on port 8001. Make sure auth_backend.py is running.');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = authMode === 'login' ? 'Sign In' : 'Create Account';
+    }
+  }
+
+  // ── FIX 1: demoLogin — was missing, caused crash ──────────────────────────────
+  function demoLogin() {
+    showAuthError('Demo mode is disabled. Please create a free account above.');
+  }
+
+  // ── Error helpers ─────────────────────────────────────────────────────────────
+
+  function showAuthError(msg) {
+    let el = document.getElementById('auth-error');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'auth-error';
+      el.style.cssText = `
+        background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.30);
+        border-radius:8px; padding:10px 14px; font-size:13.5px;
+        color:#fca5a5; margin-bottom:16px;
+      `;
+      document.getElementById('auth-btn').insertAdjacentElement('beforebegin', el);
+    }
+    el.textContent = '⚠️  ' + msg;
+    el.style.display = 'block';
+  }
+
+  function clearAuthError() {
+    const el = document.getElementById('auth-error');
+    if (el) el.style.display = 'none';
+  }
+
+  // ── Enter main app ────────────────────────────────────────────────────────────
+
+  // FIX 2: reset history + msgFeed before boot to avoid duplicate messages
+  function enterApp(user) {
+    currentUser = user;
+    authPage.classList.add('hidden');
+    appPage.classList.remove('hidden');
+
+    const displayName = user.full_name || user.name || 'User';
+    document.getElementById('sidebar-name').textContent   = displayName;
+    document.getElementById('sidebar-avatar').textContent = displayName.charAt(0).toUpperCase();
+
+    // Reset chat state cleanly
+    history = [];
+    msgFeed.innerHTML = '';
+    const oldHero = document.getElementById('greeting-hero');
+    if (oldHero) oldHero.remove();
+
+    buildGreeting(displayName);
+    boot();
+  }
+
+  // ── Logout ────────────────────────────────────────────────────────────────────
+
+  async function logout() {
+    if (accessToken) {
+      fetch(AUTH_API + '/logout', {
+        method : 'POST',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      }).catch(() => {});
+    }
+    clearToken();
+    accessToken = null;
+    currentUser = null;
+    history     = [];
+    msgFeed.innerHTML = '';
+    document.getElementById('empty-state').style.display = 'flex';
+    const hero = document.getElementById('greeting-hero');
+    if (hero) hero.remove();
+    appPage.classList.add('hidden');
+    authPage.classList.remove('hidden');
+    switchTab('login');
+  }
+
+  // ── New chat ──────────────────────────────────────────────────────────────────
+
+  function newChat() {
+    history = [];
+    msgFeed.innerHTML = '';
+    const hero = document.getElementById('greeting-hero');
+    if (hero) hero.remove();
+    if (currentUser) {
+      buildGreeting(currentUser.full_name || currentUser.name);
+      boot();
+    }
+  }
+
+  // ── Greeting ──────────────────────────────────────────────────────────────────
+
+  function timeGreeting() {
+    const h = new Date().getHours();
+    if (h < 12) return 'Good Morning';
+    if (h < 17) return 'Good Afternoon';
+    if (h < 21) return 'Good Evening';
+    return 'Good Night';
+  }
+
+  function buildGreeting(name) {
+    const existing = document.getElementById('greeting-hero');
+    if (existing) existing.remove();
+    document.getElementById('empty-state').style.display = 'none';
+
+    const hero = document.createElement('div');
+    hero.className = 'greeting-hero';
+    hero.id        = 'greeting-hero';
+    hero.innerHTML = `
+      <div class="greeting-time">${new Date().toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long' })}</div>
+      <div class="greeting-name">${timeGreeting()},<br/><span class="name-highlight">${name}</span> 👋</div>
+      <p class="greeting-sub">I can help you find government schemes you qualify for — scholarships, health insurance, farming benefits, business loans, and more.</p>
+      <div class="greeting-chips">
+        <button class="g-chip" onclick="quickSend('What schemes am I eligible for?')">🎯 Check my eligibility</button>
+        <button class="g-chip" onclick="quickSend('Show me farmer schemes')">🌾 Farmer schemes</button>
+        <button class="g-chip" onclick="quickSend('Student scholarship schemes')">🎓 Scholarships</button>
+        <button class="g-chip" onclick="quickSend('Health insurance government schemes')">🏥 Health schemes</button>
+        <button class="g-chip" onclick="quickSend('Housing and home loan schemes')">🏠 Housing loans</button>
+      </div>
+    `;
+    document.getElementById('messages').insertBefore(hero, msgFeed);
+  }
+
+  function quickSend(text) { inputEl.value = text; sendMessage(); }
+
+  // ── Utilities ─────────────────────────────────────────────────────────────────
+
+  function now() {
+    return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderMarkdown(text) {
+    let html = escHtml(text);
+    html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    html = html.replace(/^(\d+)\. (.+)$/gm, (_,n,item) =>
+      `<div class="step-item"><div class="step-num">${n}</div><div>${item}</div></div>`);
+    html = html.replace(/^[-•] (.+)$/gm, (_,item) =>
+      `<div class="step-item"><div class="step-num">›</div><div>${item}</div></div>`);
+    html = html.replace(/\n(?!<div)/g, '<br>');
+    return html;
+  }
+
+  // ── Append message ────────────────────────────────────────────────────────────
+
+  function appendMessage(role, text, quickReplies = []) {
+    const row      = document.createElement('div');
+    row.className  = `msg-row ${role}`;
+
+    const avatarEl = document.createElement('div');
+    avatarEl.className   = `avatar ${role === 'user' ? 'user' : 'bot'}`;
+    avatarEl.textContent = role === 'user'
+      ? (currentUser?.full_name || currentUser?.name || 'U').charAt(0).toUpperCase()
+      : 'AI';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'bubble-wrap';
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${role === 'user' ? 'user' : 'bot'}`;
+    bubble.innerHTML = renderMarkdown(text);
+    wrap.appendChild(bubble);
+
+    if (quickReplies.length) {
+      const qrDiv = document.createElement('div');
+      qrDiv.className = 'quick-replies';
+      quickReplies.forEach(label => {
+        const btn = document.createElement('button');
+        btn.className   = 'qr';
+        btn.textContent = label;
+        btn.onclick = () => { qrDiv.remove(); sendMessage(label); };
+        qrDiv.appendChild(btn);
+      });
+      wrap.appendChild(qrDiv);
+    }
+
+    const meta   = document.createElement('div');
+    meta.className = 'msg-meta';
+    const timeEl = document.createElement('div');
+    timeEl.className   = 'msg-time';
+    timeEl.textContent = now();
+    meta.appendChild(timeEl);
+    wrap.appendChild(meta);
+
+    row.appendChild(avatarEl);
+    row.appendChild(wrap);
+    msgFeed.appendChild(row);
+    msgFeed.parentElement.scrollTop = msgFeed.parentElement.scrollHeight;
+  }
+
+  // ── Typing indicator ──────────────────────────────────────────────────────────
+
+  let typingEl = null;
+
+  function showTyping() {
+    const row = document.createElement('div');
+    row.className = 'msg-row assistant';
+    row.id = 'typing-row';
+    const av  = document.createElement('div');
+    av.className   = 'avatar bot';
+    av.textContent = 'AI';
+    const bub = document.createElement('div');
+    bub.className = 'bubble bot typing-bub';
+    bub.innerHTML = '<span></span><span></span><span></span>';
+    row.appendChild(av);
+    row.appendChild(bub);
+    msgFeed.appendChild(row);
+    typingEl = row;
+    msgFeed.parentElement.scrollTop = msgFeed.parentElement.scrollHeight;
+  }
+
+  function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+
+  // ── Send message ──────────────────────────────────────────────────────────────
+
+  async function sendMessage(text) {
+    const msg = (text || inputEl.value).trim();
+    if (!msg || isLoading) return;
+
+    inputEl.value = '';
+    inputEl.style.height = 'auto';
+    isLoading = true;
+    sendBtn.disabled = true;
+
+    appendMessage('user', msg);
+    history.push({ role: 'user', content: msg });
+    showTyping();
+
+    try {
+      const res = await fetch(AGENT_API, {
+        method : 'POST',
+        headers: {
+          'Content-Type' : 'application/json',
+          'Authorization': `Bearer ${accessToken || ''}`,
+        },
+        body  : JSON.stringify({ messages: history }),
+        signal: AbortSignal.timeout(60000),
+      });
+
+      hideTyping();
+
+      if (res.status === 401) {
+        appendMessage('assistant', '🔒 Your session has expired. Please sign in again.');
+        setTimeout(logout, 2000);
+        return;
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        appendMessage('assistant', `⚠️ Error: ${err.error || res.statusText}`);
+      } else {
+        const data = await res.json();
+        history = (data.messages || [])
+          .filter(m => m.role === 'user' || m.role === 'assistant')
+          .slice(-6);
+        const reply = data.reply || '(empty response)';
+        appendMessage('assistant', reply, suggestQuickReplies(reply));
+
+        // ── Agentic: auto-open scheme link in new tab ──
+        if (data.open_url) {
+          setTimeout(() => {
+            window.open(data.open_url, '_blank');
+          }, 1500);
+        }
+      }
+
+    } catch (err) {
+      hideTyping();
+      if (err.name === 'TimeoutError') {
+        appendMessage('assistant', '⏱️ Request timed out. Please try again.');
+      } else {
+        appendMessage('assistant',
+          '⚠️ Could not reach the agent backend at `localhost:8000`.\n\nMake sure `agent_backend.py` is running.',
+          ['Retry']
+        );
+      }
+    }
+
+    isLoading = false;
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+
+  // ── Quick reply suggestions ───────────────────────────────────────────────────
+
+  function suggestQuickReplies(reply) {
+    const lower = reply.toLowerCase();
+    
+    if (lower.includes('what is your name') || lower.includes('may i know your name') || lower.includes('namaste') || lower.includes('welcome'))
+      return ['My name is Raj', 'My name is Priya', 'My name is Amit'];
+
+    if (lower.includes('how old are you') || lower.includes('your age') || lower.includes('what is your age'))
+      return ['I am 20 years old', 'I am 25 years old', 'I am 35 years old', 'I am 45 years old'];
+
+    // Category must be checked BEFORE income (more specific)
+    if (lower.includes('sc, st, obc') || lower.includes('obc, or general') || lower.includes('social category') || lower.includes('caste category') || (lower.includes('category') && !lower.includes('income')))
+      return ['General', 'OBC', 'SC', 'ST'];
+
+    // Income checked AFTER category
+    if (lower.includes('annual income') || lower.includes('monthly income') || lower.includes('family income') || lower.includes('your income') || lower.includes('income range'))
+      return ['Under ₹1 lakh', '₹1–3 lakh', '₹3–6 lakh', 'Above ₹6 lakh'];
+
+    // State must be checked with strong keyword, not just 'state'
+    if (lower.includes('which state') || lower.includes('state of residence') || lower.includes('state do you live') || lower.includes('which district'))
+      return ['Gujarat', 'Maharashtra', 'Uttar Pradesh', 'Rajasthan', 'Karnataka'];
+
+    if (lower.includes('occupation') || lower.includes('profession') || lower.includes('what do you do') || lower.includes('are you employed'))
+      return ['Student', 'Farmer', 'Self-employed', 'Salaried', 'Unemployed'];
+
+    if (lower.includes('found') && lower.includes('scheme'))
+      return ['How to apply?', 'Documents needed?', 'Am I eligible?'];
+
+    if (lower.includes('document') || lower.includes('step'))
+      return ['I want to apply now', 'Find more schemes', 'Start over'];
+
+    return [];
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────────────────
+
+  async function boot() {
+    showTyping();
+    const name = currentUser?.full_name || currentUser?.name || 'User';
+    try {
+      const res = await fetch(AGENT_API, {
+        method : 'POST',
+        headers: {
+          'Content-Type' : 'application/json',
+          'Authorization': `Bearer ${accessToken || ''}`,
+        },
+        body  : JSON.stringify({
+          messages: [{ role: 'user', content: `Hello, my name is ${name}. I want to find government schemes I qualify for.` }],
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+
+      hideTyping();
+
+      if (res.ok) {
+        const data = await res.json();
+        history = [
+          { role: 'user',      content: `Hello, my name is ${name}. I want to find government schemes I qualify for.` },
+          { role: 'assistant', content: data.reply },
+        ];
+        appendMessage('assistant', data.reply, suggestQuickReplies(data.reply));
+      } else throw new Error();
+
+    } catch {
+      hideTyping();
+      appendMessage('assistant',
+        `**Namaste, ${name}! 🙏**\n\nI'm your government scheme advisor. Tell me your age, income, occupation, and state — and I'll find schemes you qualify for.\n\n⚠️ **Agent backend not connected.** Start \`agent_backend.py\` on port 8000.`,
+        ['Tell me about yourself', 'Check farmer schemes', 'I am a student']
+      );
+    }
+  }
+
+  // ── Textarea auto-resize ──────────────────────────────────────────────────────
+
+  inputEl.addEventListener('input', () => {
+    inputEl.style.height = 'auto';
+    inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+  });
+
+  inputEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  sendBtn.addEventListener('click', () => sendMessage());
+
+  // ── Auto-restore session on page load ─────────────────────────────────────────
+  (function restoreSession() {
+    switchTab('login');
+    const saved = loadToken();
+    if (saved) {
+      accessToken = saved.token;
+      fetch(AUTH_API + '/me', {
+        headers: { Authorization: `Bearer ${accessToken}` }
+      })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(user => { saveToken(accessToken, user); enterApp(user); })
+      .catch(() => { clearToken(); switchTab('login'); });
+    }
+  })();
+</script>
